@@ -1,5 +1,5 @@
 from state_consumption.utils.configuration.env import Environment
-from state_consumption.utils.info.log import logger
+from state_consumption.utils.info.logger import logger
 from state_consumption.utils.info.console import terminal
 
 
@@ -24,10 +24,6 @@ class URIEnvironment(Environment):
                 return env
             return None
         except Exception as error:
-            logger.error(
-                f"No se ha encontrado las variables de entorno requeridas - {error}"
-            )
-            terminal.print_spinner(
-                f"[red3]ERROR: [default]No se ha encontrado las variables de entorno requeridas - {error}"
-            )
+            logger.error(f"No se ha encontrado las variables de entorno requeridas - {error}")
+            terminal.print_spinner(f"[red3]ERROR: [default]No se ha encontrado las variables de entorno requeridas - {error}")
             exit(1)
