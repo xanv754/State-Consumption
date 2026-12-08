@@ -93,6 +93,8 @@ Existe un comando para inspeccionar los archivos BOSS, ASF y BRAS. Esto con el f
 python -m state_consumption inspect --boss <ruta del archivo BOSS>
 ```
 
+Si hay nodos sin estado, la inspección informa el error y guarda dos archivos en `tmp/`: `boss_missing_nodes_AAAA-MM-DD.xlsx` con los faltantes y `boss_filtered_AAAA-MM-DD.xlsx` con la copia filtrada. La copia conserva las columnas originales y el orden de las filas con estado identificado, incluidas las de clientes inactivos. Si todos los nodos tienen estado, no se genera una copia.
+
 ## Verificación de ASF
 ```bash 
 python -m state_consumption inspect --asf <ruta del archivo ASF>

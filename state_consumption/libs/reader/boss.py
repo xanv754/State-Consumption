@@ -1,4 +1,7 @@
+from itertools import groupby
+
 import pandas as pd
+from openpyxl import load_workbook
 from state_consumption.constants import NameColumns, PathStderr, BossNewNameColumns, BossNameColumns, StatusClients, boss_all_columns
 from state_consumption.utils import FixFormat, terminal, logger
 from state_consumption.database import MongoDatabase, FindQuery
@@ -97,7 +100,25 @@ class BossReader(Reader):
             terminal.print_spinner(f"[red3]ERROR: [default]No se ha podido exportar los nodos sin estados de BOSS - {error}")
             exit(1)
 
+    def _export_filtered_copy(self, missing_rows: pd.Index) -> None:
+        """Remove unresolved rows from a copy of the original BOSS worksheet."""
+        workbook = load_workbook(self.get_filename(), rich_text=True)
+        try:
+            worksheet = workbook.worksheets[0]
+            for _, group in groupby(enumerate(reversed(missing_rows)), key=lambda item: sum(item)):
+                indices = [index for _, index in group]
+                worksheet.delete_rows(indices[-1] + 2, len(indices))
+            destination = PathStderr().FILTERED_BOSS
+            workbook.save(destination)
+        finally:
+            workbook.close()
+        terminal.print_spinner(f"Copia de BOSS con estados identificados guardada en {destination}")
+
     def get_data(self) -> pd.DataFrame:
+        return self._read_data(export_filtered_copy=False)
+
+    def _read_data(self, export_filtered_copy: bool) -> pd.DataFrame:
+        """Read BOSS data and optionally export resolved rows during inspection."""
         try:
             terminal.spinner(text="Extrayendo data de BOSS...")
             filename = self.get_filename()
@@ -116,6 +137,8 @@ class BossReader(Reader):
             if self._check_data_state(df):
                 terminal.spinner(stop=True)
                 self._export_missing_nodes(df)
+                if export_filtered_copy:
+                    self._export_filtered_copy(df.index[df[NameColumns.STATE].isna()])
                 raise ValueError(f"Nodos sin estados. Revise el archivo {PathStderr().MISSING_NODES_BOSS} para más información")
             df = self._format_column_bras(df)
             df = self._get_clients_active(df)
@@ -131,7 +154,7 @@ class BossReader(Reader):
     def check_reader(self) -> bool:
         """Check if the data is valid."""
         try:
-            self.get_data()
+            self._read_data(export_filtered_copy=True)
         except Exception as error:
             logger.error(f"Problemas en la comprobación de la data de BOSS - {error}")
             terminal.print_spinner(f"[red3]ERROR: [default]Problemas en la comprobación de la data de BOSS - {error}")
