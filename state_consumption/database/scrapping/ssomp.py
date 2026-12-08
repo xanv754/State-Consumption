@@ -122,14 +122,7 @@ class SsompScrapper:
             return None
 
         df = pd.DataFrame(self._data)
-        df[SSOMPScrappingColumns.ACCOUNT_CODE] = pd.to_numeric(df[SSOMPScrappingColumns.ACCOUNT_CODE], errors='coerce')
-        df[SSOMPScrappingColumns.ACCOUNT_CODE] = df[SSOMPScrappingColumns.ACCOUNT_CODE].fillna('')
-        def format_cc_or_empty(val) -> str:
-            if isinstance(val, float): 
-                if not pd.isna(val):
-                    return str(int(val))
-            return str(val)
-        df[SSOMPScrappingColumns.ACCOUNT_CODE] = df[SSOMPScrappingColumns.ACCOUNT_CODE].apply(format_cc_or_empty)
+        df[SSOMPScrappingColumns.ACCOUNT_CODE] = df[SSOMPScrappingColumns.ACCOUNT_CODE].fillna('').astype(str)
         return df
 
     def save_to_database(self, df: pd.DataFrame) -> None:
