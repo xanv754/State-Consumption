@@ -69,6 +69,7 @@ class AsfReader(Reader):
                 raise ValueError(f"Nodos sin estados. Revise el archivo {PathStderr().MISSING_NODES_ASF} para más información")
             df = self._format_column_bras(df)
             df = self._get_clients_active(df)
+            df[NameColumns.STATE] = self._normalize_state_names(df[NameColumns.STATE])
             df = df.reset_index(drop=True)
             terminal.spinner(stop=True)
         except Exception as error:

@@ -23,6 +23,7 @@ class States:
     TACHIRA: str = "TACHIRA"
     TRUJILLO: str = "TRUJILLO"
     VARGAS: str = "VARGAS"
+    LA_GUAIRA: str = "LA GUAIRA"
     YARACUY: str = "YARACUY"
     ZULIA: str = "ZULIA"
 
@@ -48,7 +49,7 @@ all_states = [
     States.SUCRE,
     States.TACHIRA,
     States.TRUJILLO,
-    States.VARGAS,
+    States.LA_GUAIRA,
     States.YARACUY,
     States.ZULIA,
     States.DISTRITO_CAPITAL,

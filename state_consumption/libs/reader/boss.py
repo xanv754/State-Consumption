@@ -76,7 +76,8 @@ class BossReader(Reader):
         for account_code in list_account_code:
             mask = df[BossNewNameColumns.ACCOUNT_CODE] == account_code
             state = query.find_state_by_cc(str(account_code))
-            if state: df.loc[mask, NameColumns.STATE] = state
+            if state:
+                df.loc[mask, NameColumns.STATE] = state.upper()
         return df
     
     def _fix_name_central(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -142,6 +143,7 @@ class BossReader(Reader):
                 raise ValueError(f"Nodos sin estados. Revise el archivo {PathStderr().MISSING_NODES_BOSS} para más información")
             df = self._format_column_bras(df)
             df = self._get_clients_active(df)
+            df[NameColumns.STATE] = self._normalize_state_names(df[NameColumns.STATE])
             df = df.reset_index(drop=True)
             terminal.spinner(stop=True)
         except Exception as error:

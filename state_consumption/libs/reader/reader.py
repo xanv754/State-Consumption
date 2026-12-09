@@ -1,5 +1,6 @@
 import pandas as pd
 from abc import ABC, abstractmethod
+from state_consumption.constants import States
 
 
 class Reader(ABC):
@@ -12,6 +13,11 @@ class Reader(ABC):
     def get_filename(self) -> str:
         """Get the filename."""
         return self._filename
+
+    @staticmethod
+    def _normalize_state_names(states: pd.Series) -> pd.Series:
+        """Normalize state names and map Vargas to La Guaira before aggregation."""
+        return states.str.strip().str.upper().replace(States.VARGAS, States.LA_GUAIRA)
 
     @abstractmethod
     def get_data(self) -> pd.DataFrame:
