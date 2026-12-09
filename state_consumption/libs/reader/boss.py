@@ -76,7 +76,8 @@ class BossReader(Reader):
         for account_code in list_account_code:
             mask = df[BossNewNameColumns.ACCOUNT_CODE] == account_code
             state = query.find_state_by_cc(str(account_code))
-            if state: df.loc[mask, NameColumns.STATE] = state
+            if state:
+                df.loc[mask, NameColumns.STATE] = state.upper()
         return df
     
     def _fix_name_central(self, df: pd.DataFrame) -> pd.DataFrame:
